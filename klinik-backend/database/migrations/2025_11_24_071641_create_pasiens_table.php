@@ -16,7 +16,7 @@ return new class extends Migration
             $table->date('tanggal_lahir');
             $table->enum('jenis_kelamin', ['L', 'P']);
             $table->foreignId('dokter_id')->constrained('dokters')->onDelete('cascade');
-            $table->foreignId('penyakit_id')->nullable()->constrained('penyakits')->onDelete('set null');
+            $table->string('penyakit')->nullable();
             $table->date('tanggal_pemeriksaan');
             $table->enum('gol_darah', ['A', 'B', 'AB', 'O'])->nullable();
             $table->enum('jaminan', ['UMUM', 'BPJS', 'ASURANSI'])->nullable();

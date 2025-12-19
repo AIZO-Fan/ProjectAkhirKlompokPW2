@@ -11,9 +11,21 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
+
+    ->withMiddleware(function (Middleware $middleware) {
+        // alias middleware custom
+        $middleware->alias([
+            'level' => \App\Http\Middleware\CheckLevel::class,
+        ]);
+
+
+        // API middleware (Bearer Token Sanctum)
+        $middleware->api([
+            \Illuminate\Http\Middleware\HandleCors::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
     })
+
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
