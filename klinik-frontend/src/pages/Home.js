@@ -1,73 +1,77 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-/* STYLE BUTTON */
-const btnLogout = {
-  background: "#dc3545",
-  color: "#fff",
-  border: "none",
-  padding: "6px 12px",
-  borderRadius: 6,
-  cursor: "pointer",
-  fontSize: 14,
-  whiteSpace: "nowrap",
-  width: "auto",
-  minWidth: "unset",
-};
-
-
+/* ================= PAGE ================= */
 export default function Home() {
-  const navigate = useNavigate();
+  const [stats, setStats] = useState({
+    dokter: 0,
+    pasien: 0,
+    stok_obat: 0,
+    aktivitas: [],
+  });
 
-  const handleLogout = () => {
-    localStorage.removeItem("TOKEN");
-    navigate("/login");
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  const fetchDashboard = async () => {
+    try {
+      const token = localStorage.getItem("TOKEN");
+
+      const res = await fetch("http://localhost:8000/api/dashboard", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      setStats(data);
+    } catch (error) {
+      console.error("Gagal memuat dashboard", error);
+    }
   };
 
   return (
     <div>
-
       {/* HEADER */}
-      <section className="mb-5 d-flex justify-content-between align-items-start">
+      <section className="mb-5">
         <div>
           <h2 className="fw-semibold text-dark">Dashboard Klinik</h2>
           <p className="text-muted mb-0">
             Sistem manajemen klinik — ringkasan data dan informasi operasional
           </p>
         </div>
-
-        <button style={btnLogout} onClick={handleLogout} >
-          Logout
-        </button>
       </section>
 
-      {/* STATISTICS */}
+      {/* STAT */}
       <section className="mb-5">
         <div className="row g-4">
-          <StatCard title="Dokter Aktif" value="12" />
-          <StatCard title="Total Pasien" value="120" />
-          <StatCard title="Stok Obat" value="45" />
+          <StatCard title="Dokter Aktif" value={stats.dokter} />
+          <StatCard title="Total Pasien" value={stats.pasien} />
+          <StatCard title="Total Stok Obat" value={stats.stok_obat} />
         </div>
       </section>
 
       {/* ACTIVITY */}
-      <section className="mb-5">
+      <section>
         <div className="card border-0 shadow-sm">
           <div className="card-body">
             <h5 className="fw-semibold mb-3">Aktivitas Terakhir</h5>
 
-            <Activity text="Pasien Ahmad terdaftar" />
-            <Activity text="Dokter Sinta memperbarui jadwal" />
-            <Activity text="Stok obat Amoxicillin bertambah" />
-            <Activity text="Pasien Rina menyelesaikan pemeriksaan" />
+            {stats.aktivitas.length === 0 ? (
+              <p className="text-muted">Belum ada aktivitas</p>
+            ) : (
+              stats.aktivitas.map((item, index) => (
+                <Activity key={index} text={item} />
+              ))
+            )}
           </div>
         </div>
       </section>
-
     </div>
   );
 }
 
-/* ===== COMPONENTS ===== */
+/* ================= COMPONENTS ================= */
 
 function StatCard({ title, value }) {
   return (
